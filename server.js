@@ -7,6 +7,9 @@ const PORT = Number(process.env.PORT || 3000);
 const ROOT = __dirname, DATA = process.env.DATA_DIR || path.join(ROOT,'data');
 fs.mkdirSync(DATA,{recursive:true});
 const DB = path.join(DATA,'store.json');
+const indexFile = path.join(ROOT,'public','index.html');
+const assetNames = ['logo-light','logo-dark','hero-white','promo-purple'];
+for (const file of [indexFile,...assetNames.map(n=>path.join(ROOT,'public','assets',n+'.webp'))]) { if (!fs.existsSync(file)) { console.error('Missing website file: '+file+' — upload the entire public folder to GitHub.'); process.exit(1); } }
 const seed = JSON.parse(fs.readFileSync(path.join(ROOT,'seed.json'),'utf8'));
 if (!fs.existsSync(DB)) fs.writeFileSync(DB,JSON.stringify({products: process.env.DEMO_PRODUCTS==='0'?[]:seed, inquiries:[]},null,2),{mode:0o600});
 let password = process.env.ADMIN_PASSWORD;
@@ -43,9 +46,9 @@ const app=http.createServer(async(req,res)=>{
     return json(res,404,{error:'Not found.'});
   }
   if(m!=='GET'&&m!=='HEAD')return json(res,405,{error:'Method not allowed.'});
-  if(/^\/assets\/(logo-light|logo-dark|hero-white|promo-purple)\.webp$/.test(p)){const file=path.join(ROOT,'public',p.slice(1));res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'public, max-age=3600'});return res.end(m==='HEAD'?'':fs.readFileSync(file));}
+  if(/^\/assets\/(logo-light|logo-dark|hero-white|promo-purple)\.webp$/.test(p)){const file=path.join(ROOT,'public',p.slice(1));const content=fs.readFileSync(file);res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'public, max-age=3600','Content-Length':content.length});return res.end(m==='HEAD'?undefined:content);}
   if(p==='/favicon.ico'){res.writeHead(204);return res.end();}
-  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});res.end(m==='HEAD'?'':fs.readFileSync(path.join(ROOT,'public','index.html')));
-  }catch(e){json(res,400,{error:e instanceof SyntaxError?'Invalid request.':e.message||'Request failed.'});}
+  const content=fs.readFileSync(indexFile);res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache','Content-Length':content.length});return res.end(m==='HEAD'?undefined:content);
+  }catch(e){if(res.headersSent){if(!res.writableEnded)res.destroy();return;}if(e.code && ['ENOENT','EACCES','EIO'].includes(e.code)){console.error('File error:',e.message);return json(res,500,{error:'Server file unavailable.'});}return json(res,400,{error:e instanceof SyntaxError?'Invalid request.':e.message||'Request failed.'});}
 });
 app.listen(PORT,()=>console.log(`MPPCs is running at http://localhost:${PORT}`));
