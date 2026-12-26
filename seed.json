@@ -1,0 +1,5 @@
+[
+  {"id":"demo-4060","title":"RTX 4060 Gaming PC","price":849,"cpu":"Ryzen 5 5600","gpu":"GeForce RTX 4060","ram":"16GB DDR4","storage":"1TB NVMe SSD","description":"Example configuration for 1080p gaming. This is demonstration inventory, not an active offer.","category":"Gaming","condition":"Example build","status":"Available","image":"","art":0,"demo":true},
+  {"id":"demo-4070","title":"RTX 4070 Performance PC","price":1399,"cpu":"Ryzen 5 7600","gpu":"GeForce RTX 4070","ram":"32GB DDR5","storage":"1TB NVMe SSD","description":"Example configuration for high-refresh 1440p gaming. This is demonstration inventory, not an active offer.","category":"Gaming","condition":"Example build","status":"Available","image":"","art":1,"demo":true},
+  {"id":"demo-3060","title":"RTX 3060 Value PC","price":649,"cpu":"Core i5-12400F","gpu":"GeForce RTX 3060","ram":"16GB DDR4","storage":"512GB NVMe SSD","description":"Example value-focused configuration. This is demonstration inventory, not an active offer.","category":"Budget","condition":"Example build","status":"Available","image":"","art":2,"demo":true}
+]
